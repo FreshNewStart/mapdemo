@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nature Park Map Demo</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #map { height: 100vh; }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // 1. Initialize map centered roughly on Port Moresby
+    const map = L.map('map').setView([-9.4438, 147.1803], 15);
+
+    // 2. Add map tiles (open-source)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 3. Add a marker for the Nature Park
+    const parkMarker = L.marker([-9.4225, 147.1905]).addTo(map);
+    parkMarker.bindPopup('<b>Port Moresby Nature Park</b><br>Welcome!');
+
+    // 4. Locate user (GPS)
+    map.locate({ setView: true, maxZoom: 17 });
+
+    // 5. When location found
+    function onLocationFound(e) {
+      const radius = e.accuracy / 2;
+      L.marker(e.latlng).addTo(map)
+        .bindPopup("You are within " + radius + " meters from this point").openPopup();
+      L.circle(e.latlng, radius).addTo(map);
+    }
+    map.on('locationfound', onLocationFound);
+
+    // 6. When location fails
+    map.on('locationerror', () => {
+      alert("Unable to access your location.");
+    });
+  </script>
+</body>
+</html>
